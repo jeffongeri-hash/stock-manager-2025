@@ -473,4 +473,70 @@ function calcTrueCosts(vData) {
       labels: tcMonths,
       datasets: [
         { label: 'Loan Payments',  data: tcoData.map(d=>d[0]), borderColor:'#4a9eff', backgroundColor:'rgba(74,158,255,.12)', fill:true, tension:.4, pointRadius:0, borderWidth:2 },
-        { label: 'Fuel',           data: tcoData.map((_,i)=>fuelMo*
+        { label: 'Fuel', data: tcoData.map(d=>d[1]), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.12)', fill:true, tension:.4, pointRadius:0, borderWidth:2 },
+        { label: 'Insurance', data: tcoData.map(d=>d[2]), borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.12)', fill:true, tension:.4, pointRadius:0, borderWidth:2 },
+        { label: 'Maintenance', data: tcoData.map(d=>d[3]), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.12)', fill:true, tension:.4, pointRadius:0, borderWidth:2 },
+      ]
+    },
+    options: {
+      ...baseOpts('Month', 'Cumulative Cost'),
+      scales: {
+        ...baseOpts().scales,
+        y: { ...baseOpts().scales.y, stacked: true }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// OPPORTUNITY COST TAB
+// ════════════════════════════════════════════
+function calcOC() {
+  const total = parseFloat($('oc-total').value) || 0;
+  const monthly = parseFloat($('oc-monthly').value) || 0;
+  const term = Math.max(0, parseInt($('oc-term').value) || 0);
+  const rate = (parseFloat($('oc-rate').value) || 0) / 100 / 12;
+  const spend = parseFloat($('oc-fire-spend').value) || 0;
+  const horizon = parseInt($('oc-horizon').value) || 10;
+  // Invest the avoided payments during the loan, then let them compound.
+  const investedAt = months => {
+    const deposits = Math.min(months, term);
+    const value = rate === 0 ? monthly * deposits : monthly * (Math.pow(1 + rate, deposits) - 1) / rate;
+    return value * Math.pow(1 + rate, Math.max(0, months - term));
+  };
+  const endOfLoan = investedAt(term);
+  const fullHorizon = investedAt(horizon * 12);
+  const delayDays = spend > 0 ? Math.ceil(total / (spend / 365)) : 0;
+  $('oc-eol').textContent = fmt(endOfLoan);
+  $('oc-eol-sub').textContent = 'After ' + term + ' months';
+  $('oc-horizon-val').textContent = fmt(fullHorizon);
+  $('oc-horizon-sub').textContent = 'After ' + horizon + ' years';
+  $('oc-delay').textContent = delayDays + ' days';
+  $('oc-income-lost').textContent = fmt(fullHorizon * 0.04) + '/yr';
+  $('oc-narrative').textContent = `Investing ${fmt(monthly)}/mo instead of making vehicle payments for ${term} months could grow to ${fmt(fullHorizon)} over ${horizon} years at ${$('oc-rate').value}% annual return.`;
+  $('oc-fire-note').textContent = `Your ${fmt(total)} vehicle cost represents ${delayDays} days of spending at your FIRE target. Redirecting payments to investments after payoff can help offset this opportunity cost.`;
+
+  const key = $('vehicle-dropdown').value;
+  const vehicle = VEHICLES[key] || VEHICLES.custom;
+  const price = parseFloat($('cp-price').value) || 0;
+  const labels = Array.from({length: horizon + 1}, (_, i) => 'Year ' + i);
+  dc('ocChart');
+  charts.ocChart = new Chart($('oc-chart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Vehicle Value', data: labels.map((_, i) => price * Math.pow(1 - vehicle.dep, i)), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.08)', fill:true, tension:.4, pointRadius:3, borderWidth:2 },
+        { label: 'Invested Monthly Payments', data: labels.map((_, i) => investedAt(i * 12)), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.08)', fill:true, tension:.4, pointRadius:3, borderWidth:2 },
+      ]
+    },
+    options: baseOpts('Year', 'Amount')
+  });
+}
+
+// The route injects this script after mounting its HTML, usually after DOM ready.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', applyVehicle, { once: true });
+} else {
+  applyVehicle();
+}
