@@ -28,7 +28,8 @@
     <meta name="twitter:image" content="https://profitpathfinder.online/og-image.png" />
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#080b12" />
+    <meta name="theme-color" content="#f5f7fa" />
+    <link rel="icon" href="/favicon.ico" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Profit Pathfinder" />
@@ -59,29 +60,23 @@
     }
     </script>
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://uvqrdzwimiszqkmyzbvf.supabase.co">
     <link rel="dns-prefetch" href="https://finnhub.io">
-    <!-- Non-render-blocking font load: preload + async stylesheet swap -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap"
-      fetchpriority="high"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap"
-      />
-    </noscript>
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+      (function () {
+        try {
+          var path = location.pathname.match(/^\/d\/([abc])(?=\/|$)/);
+          var query = new URLSearchParams(location.search).get("dir");
+          var stored = localStorage.getItem("pp-design-dir");
+          var dir = (path && path[1]) || (query === "a" || query === "b" || query === "c" ? query : null) || stored || "a";
+          document.documentElement.dataset.dir = dir;
+          var theme = localStorage.getItem("profit-pathfinder-theme") === "dark" ? "dark" : "light";
+          document.documentElement.dataset.homeTheme = theme;
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>

@@ -20,9 +20,15 @@ export default function Contact() {
   const [form, setForm] = useState<Fields>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [sending, setSending] = useState(false);
+  const [company, setCompany] = useState('');
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (company.trim()) {
+      toast.success("Thanks! Your message was sent — we'll get back to you soon.");
+      setForm({ name: '', email: '', message: '' });
+      return;
+    }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const errs: Partial<Record<keyof Fields, string>> = {};
@@ -49,6 +55,10 @@ export default function Contact() {
     <LegalPage title="Contact Us" showUpdated={false}>
       <p>Questions, feedback, privacy requests, or partnership ideas? Send us a message below.</p>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <div className="hidden" aria-hidden="true">
+          <Label htmlFor="company">Company</Label>
+          <Input id="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
+        </div>
         <div className="space-y-1">
           <Label htmlFor="name">Name</Label>
           <Input id="name" value={form.name} onChange={set('name')} maxLength={100} />

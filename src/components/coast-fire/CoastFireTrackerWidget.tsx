@@ -3,6 +3,9 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { computeCoastFire, fmtCoastMoney } from '@/lib/coast-fire';
+
+export { computeCoastFire, fmtCoastMoney };
 
 interface Props {
   /** Visual heading for the widget. Not an <h1> — pages own the page H1. */
@@ -10,10 +13,7 @@ interface Props {
   defaultMode?: 'tracker' | 'calculator';
 }
 
-const fmtMoney = (n: number) =>
-  isFinite(n)
-    ? n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
-    : '—';
+const fmtMoney = fmtCoastMoney;
 
 /**
  * Coast FIRE Tracker / Calculator widget.
@@ -31,46 +31,10 @@ export function CoastFireTrackerWidget({ heading = 'Coast FIRE Tracker' }: Props
   const [swr, setSwr] = useState(4);
   const [realReturn, setRealReturn] = useState(5);
 
-  const result = useMemo(() => {
-    const years = Math.max(0, retireAge - currentAge);
-    const r = realReturn / 100;
-    const sw = swr / 100;
-    const fireNumber = annualSpend / sw;
-    const coastToday = fireNumber / Math.pow(1 + r, years);
-    // Future value WITHOUT contributions (pure Coast)
-    const projectedNoContrib = invested * Math.pow(1 + r, years);
-    // Future value WITH ongoing monthly contributions (added end-of-year)
-    const annualContrib = monthly * 12;
-    const projectedWithContrib =
-      invested * Math.pow(1 + r, years) +
-      (r > 0 ? annualContrib * ((Math.pow(1 + r, years) - 1) / r) : annualContrib * years);
-    const pct = coastToday > 0 ? Math.min(100, (invested / coastToday) * 100) : 0;
-    const gap = Math.max(0, coastToday - invested);
-
-    // Year-by-year coast-FIRE-hit estimate WITH contributions
-    let coastAge: number | null = null;
-    let bal = invested;
-    for (let i = 0; i <= years; i++) {
-      const yearsLeft = years - i;
-      const targetNow = fireNumber / Math.pow(1 + r, yearsLeft);
-      if (bal >= targetNow && coastAge === null) coastAge = currentAge + i;
-      bal = bal * (1 + r) + annualContrib;
-    }
-
-    // Build a small projection series for the sparkline.
-    const series: { age: number; value: number; target: number }[] = [];
-    let runBal = invested;
-    for (let i = 0; i <= years; i++) {
-      series.push({
-        age: currentAge + i,
-        value: runBal,
-        target: fireNumber / Math.pow(1 + r, years - i),
-      });
-      runBal = runBal * (1 + r) + annualContrib;
-    }
-
-    return { years, fireNumber, coastToday, projectedNoContrib, projectedWithContrib, pct, gap, coastAge, series };
-  }, [currentAge, retireAge, invested, monthly, annualSpend, swr, realReturn]);
+  const result = useMemo(
+    () => computeCoastFire({ currentAge, retireAge, invested, monthly, annualSpend, swr, realReturn }),
+    [currentAge, retireAge, invested, monthly, annualSpend, swr, realReturn],
+  );
 
   // Build SVG sparkline points
   const sparkline = useMemo(() => {
@@ -162,10 +126,12 @@ export function CoastFireTrackerWidget({ heading = 'Coast FIRE Tracker' }: Props
 function Field({
   label, value, setValue, min, max, step = 1,
 }: { label: string; value: number; setValue: (n: number) => void; min?: number; max?: number; step?: number }) {
+  const id = `coast-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
     <div>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
       <Input
+        id={id}
         type="number"
         value={value}
         min={min}
