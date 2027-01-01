@@ -3,18 +3,17 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { TrailingSlashRedirect } from "@/components/seo/TrailingSlashRedirect";
-import { BottomNavigation } from "@/components/mobile/BottomNavigation";
-import { FloatingActionButton } from "@/components/mobile/FloatingActionButton";
-import { SwipeNavigation } from "@/components/mobile/SwipeNavigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AdminRoute } from "@/components/auth/AdminRoute";
 import { SEOHead, NoIndex } from "@/hooks/useSEO";
 import { PWAUpdateNotification } from "@/components/PWAUpdateNotification";
-import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SupplementalCalculatorLinks } from "@/components/seo/RelatedTools";
+import { DirectionProvider, DirectionSwitcher } from "@/design/DirectionProvider";
+import { ThemeSync } from "@/components/design/ThemeToggle";
+import { stripDesignPrefix } from "@/design/direction";
 
 // Lazy load all page components for code splitting
 const Landing = lazy(() => import("./pages/Landing"));
@@ -101,19 +100,12 @@ const PageLoader = () => (
   </div>
 );
 
-/** Everything inside the router. Shared by the browser app and the build-time prerender. */
-export const AppShell = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <PWAUpdateNotification />
-        <TrailingSlashRedirect />
-        <SEOHead />
-        <SwipeNavigation>
-          <div className="pb-16 lg:pb-0">
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
+function AppRoutes() {
+  const location = useLocation();
+  const stripped = stripDesignPrefix(location.pathname).pathname;
+  const routeLocation = stripped === location.pathname ? location : { ...location, pathname: stripped };
+  return (
+              <Routes location={routeLocation}>
                 {/* Public routes */}
                 <Route path="/" element={<Landing />} />
                 <Route path="/index" element={<Navigate to="/" replace />} />
@@ -125,6 +117,8 @@ export const AppShell = () => (
                 {/* Public SEO calculator landing pages */}
                 <Route path="/coast-fire-tracker" element={<CoastFireTracker />} />
                 <Route path="/coast-fire-calculator" element={<CoastFireCalculator />} />
+                <Route path="/fire-calculator" element={<Navigate to="/financial-independence-calculator" replace />} />
+                <Route path="/real-estate-calculator" element={<Navigate to="/real-estate" replace />} />
                 <Route path="/coast-fire-number" element={<CoastFireNumber />} />
                 <Route path="/coast-fire-healthcare" element={<CoastFireHealthcare />} />
                 <Route path="/what-is-coast-fire" element={<WhatIsCoastFire />} />
@@ -198,13 +192,26 @@ export const AppShell = () => (
                 {/* Catch-all route */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+  );
+}
+
+/** Everything inside the router. Shared by the browser app and the build-time prerender. */
+export const AppShell = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <DirectionProvider>
+      <ThemeSync />
+      <Toaster />
+      <Sonner />
+      <PWAUpdateNotification />
+        <TrailingSlashRedirect />
+        <SEOHead />
+            <Suspense fallback={<PageLoader />}>
+              <AppRoutes />
             </Suspense>
             <SupplementalCalculatorLinks />
-            <SiteFooter />
-          </div>
-        </SwipeNavigation>
-        <FloatingActionButton />
-        <BottomNavigation />
+            <DirectionSwitcher />
+      </DirectionProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

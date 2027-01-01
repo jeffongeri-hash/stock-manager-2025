@@ -61,9 +61,9 @@ export function EmbeddedHtmlPage({ css, html, script, externalScripts = [] }: Pr
   }, []);
 
   return (
-    <>
+    <div className="legacy-embed">
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
-    </>
+    </div>
   );
 }

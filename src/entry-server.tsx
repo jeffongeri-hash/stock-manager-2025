@@ -6,6 +6,9 @@ import { HelmetProvider, type HelmetServerState } from "react-helmet-async";
 import { AppShell } from "./App";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { pageSEO, extraKnownRoutes } from "./lib/seo-config";
+import "./design/system.css";
+import "./styles/liquid-background.css";
+import "./styles/motion.css";
 
 export const knownRoutes = [...Object.keys(pageSEO), ...extraKnownRoutes, '/covered-call-calculator'];
 
@@ -20,7 +23,7 @@ export function render(url: string): Promise<{ html: string; helmet: HelmetServe
     const timer = setTimeout(() => { stream.abort(); }, 15000);
     const stream = renderToPipeableStream(
       <HelmetProvider context={helmetContext}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="profit-pathfinder-theme">
           <StaticRouter location={url}>
             <AppShell />
           </StaticRouter>

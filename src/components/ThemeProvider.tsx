@@ -8,6 +8,7 @@ type ThemeProviderProps = {
   attribute?: Attribute | Attribute[]
   defaultTheme?: string
   enableSystem?: boolean
+  storageKey?: string
 }
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {

@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { pageSEO, siteConfig } from '@/lib/seo-config';
 import { RelatedTools } from '@/components/seo/RelatedTools';
+import { PageLayout } from '@/components/layout/PageLayout';
 
 const path = '/covered-call-calculator';
 const title = pageSEO[path].title;
@@ -17,22 +18,26 @@ export default function CoveredCallCalculator() {
         <meta name="keywords" content={keywords} />
         <link rel="canonical" href={canonical} />
         <meta property="og:title" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content={`${siteConfig.url}${siteConfig.ogImage}`} />
+        <meta name="twitter:image" content={`${siteConfig.url}${siteConfig.ogImage}`} />
       </Helmet>
-      <h1 className="sr-only">Covered Call Calculator</h1>
-      <iframe
-        src="/covered-call-calculator-app.html"
-        title="Covered Call Calculator"
-        className="w-full border-0"
-        style={{ height: '100vh' }}
-        allow="clipboard-read; clipboard-write"
-      />
-      <div className="max-w-4xl mx-auto px-4 py-10">
+      <PageLayout>
+        <h1 className="pp-h2">Covered Call Calculator</h1>
+        <iframe
+          src="/covered-call-calculator-app.html"
+          title="Covered Call Calculator"
+          className="w-full border-0"
+          style={{ height: '100vh' }}
+          allow="clipboard-read; clipboard-write"
+        />
         <RelatedTools currentPath={path} />
-      </div>
+      </PageLayout>
     </>
   );
 }
